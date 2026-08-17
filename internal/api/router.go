@@ -31,6 +31,7 @@ func NewRouter(st *store.Store, opts Options) http.Handler {
 		mux.HandleFunc("GET /api/reports", h.handleReportsList)
 		mux.HandleFunc("GET /api/reports/{id}", h.handleReportByID)
 		mux.HandleFunc("GET /api/source", h.handleSource)
+		mux.HandleFunc("GET /api/sync-status", h.handleSyncStatus)
 		mux.Handle("/", newSPAHandler())
 	}
 	return mux

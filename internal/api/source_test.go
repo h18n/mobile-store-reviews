@@ -45,3 +45,27 @@ func TestSourceEndpointReflectsOptions(t *testing.T) {
 		}
 	}
 }
+
+func TestSyncStatusOnEmptyDatabase(t *testing.T) {
+	st := openTestStore(t)
+	srv := httptest.NewServer(NewRouter(st, Options{}))
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/api/sync-status")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	// No run yet is a normal state, not an error: 200 with an empty sentinel.
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d, want 200", resp.StatusCode)
+	}
+	var body map[string]string
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body["finished_at"] != "" {
+		t.Errorf("finished_at = %q, want empty", body["finished_at"])
+	}
+}
