@@ -9,7 +9,7 @@ import (
 
 func TestOverviewEndpoint(t *testing.T) {
 	st := openTestStore(t)
-	srv := httptest.NewServer(NewRouter(st))
+	srv := httptest.NewServer(NewRouter(st, Options{}))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/overview")
@@ -31,7 +31,7 @@ func TestOverviewEndpoint(t *testing.T) {
 
 func TestSPAIndexServed(t *testing.T) {
 	st := openTestStore(t)
-	srv := httptest.NewServer(NewRouter(st))
+	srv := httptest.NewServer(NewRouter(st, Options{}))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/")
@@ -46,7 +46,7 @@ func TestSPAIndexServed(t *testing.T) {
 
 func TestReviewsEndpointReturnsTotal(t *testing.T) {
 	st := openTestStore(t)
-	srv := httptest.NewServer(NewRouter(st))
+	srv := httptest.NewServer(NewRouter(st, Options{}))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/api/reviews?limit=5")
