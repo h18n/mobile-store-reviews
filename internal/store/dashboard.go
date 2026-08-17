@@ -21,6 +21,8 @@ type ReviewListItem struct {
 	Title      string   `json:"title"`
 	Body       string   `json:"body"`
 	CreatedAt  string   `json:"created_at"`
+	AppVersion string   `json:"app_version"`
+	Country    string   `json:"country"`
 	Type       string   `json:"type"`
 	TypeSource string   `json:"type_source"`
 	Themes     []string `json:"themes"`
@@ -73,6 +75,7 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT r.id, r.store, r.rating, r.title, r.body, r.created_at,
+		  r.app_version, r.country,
 		  COALESCE((
 		    SELECT label FROM review_tags t
 		    WHERE t.review_id = r.id AND t.dimension = 'type'
@@ -107,7 +110,8 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 	ids := []int64{}
 	for rows.Next() {
 		var item ReviewListItem
-		if err := rows.Scan(&item.ID, &item.Store, &item.Rating, &item.Title, &item.Body, &item.CreatedAt, &item.Type, &item.TypeSource); err != nil {
+		if err := rows.Scan(&item.ID, &item.Store, &item.Rating, &item.Title, &item.Body,
+			&item.CreatedAt, &item.AppVersion, &item.Country, &item.Type, &item.TypeSource); err != nil {
 			return nil, fmt.Errorf("store: scan review: %w", err)
 		}
 		item.Themes = []string{}
