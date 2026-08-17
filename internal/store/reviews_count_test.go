@@ -86,3 +86,51 @@ func TestListReviewsThemeFiltering(t *testing.T) {
 		})
 	}
 }
+
+func TestCountReviewsAgreesWithListReviews(t *testing.T) {
+	st := openTestDB(t)
+	seedTaggedReviews(t, st)
+
+	filters := []ReviewFilter{
+		{},
+		{Store: "google_play"},
+		{Store: "app_store"},
+		{Type: "bug"},
+		{Theme: "payment"},
+		{Theme: "payment,search"},
+		{Theme: "payment,search", Store: "google_play"},
+		{Theme: "payment", Type: "bug", Store: "google_play"},
+		{Theme: "nonexistent"},
+	}
+
+	ctx := context.Background()
+	for _, f := range filters {
+		listed, err := st.ListReviews(ctx, ReviewFilter{
+			Store: f.Store, Type: f.Type, Theme: f.Theme, Limit: 200,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		counted, err := st.CountReviews(ctx, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if counted != len(listed) {
+			t.Errorf("filter %+v: CountReviews = %d, len(ListReviews) = %d", f, counted, len(listed))
+		}
+	}
+}
+
+func TestCountReviewsIgnoresPaging(t *testing.T) {
+	st := openTestDB(t)
+	seedTaggedReviews(t, st)
+
+	// The count is of the whole filtered set, not of the requested page.
+	got, err := st.CountReviews(context.Background(), ReviewFilter{Limit: 1, Offset: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != 3 {
+		t.Errorf("CountReviews = %d, want 3", got)
+	}
+}

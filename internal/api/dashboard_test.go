@@ -43,3 +43,29 @@ func TestSPAIndexServed(t *testing.T) {
 		t.Fatalf("status = %d", resp.StatusCode)
 	}
 }
+
+func TestReviewsEndpointReturnsTotal(t *testing.T) {
+	st := openTestStore(t)
+	srv := httptest.NewServer(NewRouter(st))
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/api/reviews?limit=5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	var body struct {
+		Reviews []map[string]any `json:"reviews"`
+		Total   *int             `json:"total"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Total == nil {
+		t.Fatal("response has no total field")
+	}
+	if *body.Total != len(body.Reviews) {
+		t.Errorf("total = %d, len(reviews) = %d", *body.Total, len(body.Reviews))
+	}
+}

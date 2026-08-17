@@ -176,6 +176,16 @@ func (s *Store) ListReviews(ctx context.Context, f ReviewFilter) ([]ReviewListIt
 	return out, nil
 }
 
+// CountReviews returns how many reviews match a filter, ignoring Limit and Offset.
+func (s *Store) CountReviews(ctx context.Context, f ReviewFilter) (int, error) {
+	clause, args := reviewFilterClause(f)
+	var n int
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM reviews r "+clause+";", args...).Scan(&n); err != nil {
+		return 0, fmt.Errorf("store: count reviews: %w", err)
+	}
+	return n, nil
+}
+
 func (s *Store) themesForReviews(ctx context.Context, ids []int64) (map[int64][]string, error) {
 	if len(ids) == 0 {
 		return map[int64][]string{}, nil
