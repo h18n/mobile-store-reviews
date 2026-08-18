@@ -97,3 +97,15 @@
   color: var(--text-faint);
   font-size: 13.5px;
 }
+
+.relatedCard {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 12px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  display: block;
+}

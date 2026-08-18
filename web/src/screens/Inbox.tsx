@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from '../components/StateViews';
 import { capitalize, themeLabel } from '../lib/format';
 import InboxDetail from './InboxDetail';
 import InboxList from './InboxList';
+import InboxRelated from './InboxRelated';
 import styles from './Inbox.module.css';
 
 const PAGE_SIZE = 10;
@@ -167,6 +168,8 @@ export default function Inbox() {
               <div className={styles.placeholder}>Select a review from the list</div>
             )}
           </div>
+
+          <InboxRelated reviews={rows} selected={selected} onSelect={setSelectedId} />
         </div>
       )}
     </>
