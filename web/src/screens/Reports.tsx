@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useReport, useReports } from '../api/hooks';
 import { ErrorState, Skeleton } from '../components/StateViews';
 import TopBar from '../components/TopBar';
@@ -14,6 +14,21 @@ function downloadCsv(filename: string, csv: string) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * html_body is a full standalone HTML document (with its own <style>) meant
+ * for the standalone /api/reports/{id}?format=html endpoint and email
+ * clients. Injecting it as-is via dangerouslySetInnerHTML still connects its
+ * <style> element to our real document - there is no subtree scoping outside
+ * Shadow DOM, so the server's bare `body`/`table`/`h1` selectors would
+ * cascade onto the whole dashboard. Parse it, strip <style>/<script>, and
+ * keep only the body's markup so our own .htmlBody rules apply instead.
+ */
+function sanitizeReportBody(html: string): string {
+  const parsed = new DOMParser().parseFromString(html, 'text/html');
+  parsed.querySelectorAll('style, script').forEach((el) => el.remove());
+  return parsed.body.innerHTML;
+}
+
 export default function Reports() {
   const reports = useReports();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -24,6 +39,12 @@ export default function Reports() {
   useEffect(() => {
     if (selectedId === null && rows.length > 0) setSelectedId(rows[0].id);
   }, [rows, selectedId]);
+
+  const htmlBody = detail.data?.html_body ?? '';
+  const safeHtmlBody = useMemo(
+    () => (htmlBody ? sanitizeReportBody(htmlBody) : ''),
+    [htmlBody],
+  );
 
   return (
     <>
@@ -97,11 +118,12 @@ export default function Reports() {
                     Download CSV
                   </button>
                 </div>
-                {/* Server-rendered digest from our own backend. */}
-                <div
-                  className={styles.htmlBody}
-                  dangerouslySetInnerHTML={{ __html: detail.data.html_body }}
-                />
+                {/* Server-rendered digest from our own backend. html_body is a
+                    standalone document with its own <style>; safeHtmlBody strips
+                    that (and any <script>) so only the body markup is injected,
+                    letting .htmlBody's own rules style it instead of the
+                    server's bare, unscoped selectors leaking onto the whole app. */}
+                <div className={styles.htmlBody} dangerouslySetInnerHTML={{ __html: safeHtmlBody }} />
               </>
             ) : null}
           </div>
