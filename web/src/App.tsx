@@ -3,6 +3,7 @@ import NavRail from './components/NavRail';
 import Inbox from './screens/Inbox';
 import Overview from './screens/Overview';
 import Reports from './screens/Reports';
+import Sources from './screens/Sources';
 import Trends from './screens/Trends';
 
 export default function App() {
@@ -16,7 +17,7 @@ export default function App() {
           <Route path="/overview" element={<Overview />} />
           <Route path="/trends" element={<Trends />} />
           <Route path="/reports" element={<Reports />} />
-          {/* Remaining screens are added in Task 18. */}
+          <Route path="/sources" element={<Sources />} />
           <Route path="*" element={<Navigate to="/inbox" replace />} />
         </Routes>
       </div>
