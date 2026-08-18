@@ -208,9 +208,11 @@ against Go 1.25.8: a direct glob match includes dot-prefixed files, so `static/*
 `embed` documentation applies only when a pattern *names a directory* to be walked, which
 is not the case here — so no `all:` prefix is needed. Do not "fix" this directive.
 
-With no build present the binary serves only `.gitkeep`, so `/` returns 404. That is the
-correct signal: the dashboard genuinely has not been built. `make build` runs `make web`
-first, so the normal path never hits it.
+With no build present, `internal/api/static/` contains only `.gitkeep` and no
+`index.html`, so `http.FileServer` serves a `200` directory listing at `/` rather than a
+`404` — there is no `index.html` for it to 404 against. That is not a useful signal by
+itself, but `make build` always runs the Vite build (via `make web`) before `go build`,
+so this unbuilt state is only reachable by invoking a bare `go build` directly.
 
 A `Makefile` provides `make web`, `make build`, and `make test`.
 
