@@ -6,7 +6,13 @@ export default function TopBar({ title, subtitle }: { title: string; subtitle: s
   const { data } = useSyncStatus();
 
   const synced = Boolean(data?.finished_at);
-  const syncText = synced ? `Synced ${relTime(data!.finished_at)}` : 'Never synced';
+  const failed = synced && data!.status !== 'success';
+  const dotColor = !synced ? 'var(--text-faint)' : failed ? 'var(--sev-high-fg)' : 'var(--ok)';
+  const syncText = !synced
+    ? 'Never synced'
+    : failed
+      ? `Last sync failed ${relTime(data!.finished_at)}`
+      : `Synced ${relTime(data!.finished_at)}`;
 
   return (
     <header className={styles.bar}>
@@ -15,10 +21,7 @@ export default function TopBar({ title, subtitle }: { title: string; subtitle: s
         <span className={styles.subtitle}>{subtitle}</span>
       </div>
       <div className={styles.sync}>
-        <span
-          className={styles.dot}
-          style={{ background: synced ? 'var(--ok)' : 'var(--text-faint)' }}
-        />
+        <span className={styles.dot} style={{ background: dotColor }} />
         {syncText}
       </div>
     </header>

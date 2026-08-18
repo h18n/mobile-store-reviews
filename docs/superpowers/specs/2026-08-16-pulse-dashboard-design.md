@@ -396,9 +396,15 @@ Implementation is complete when all of the following pass and have been observed
 3. `make web` writes hashed assets and `index.html` into `internal/api/static/` and leaves
    `.gitkeep` in place.
 4. `go build ./...` succeeds afterwards, embedding those assets.
-5. **Clean-checkout compile:** `git stash -u` (or a fresh clone) leaves only
-   `static/.gitkeep`, and `go build ./...` still succeeds. Verified in isolation during
-   design; must be re-confirmed in the real tree rather than assumed.
+5. **Clean-checkout compile:** `git stash -u` does not exercise this — build output is
+   gitignored, not untracked-but-unignored, so `-u` leaves it in place and proves nothing.
+   Verify instead by removing the generated artefacts directly:
+   ```
+   rm -rf internal/api/static/assets internal/api/static/index.html
+   ls -a internal/api/static/     # only .gitkeep remains
+   go build ./...                  # must still succeed
+   make web                        # restore
+   ```
 6. `git status` is clean after a build — no generated asset appears as untracked or
    modified.
 7. The running binary serves the SPA at `/`, deep links such as `/trends` resolve through

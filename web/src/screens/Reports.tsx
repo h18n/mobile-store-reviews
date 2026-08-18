@@ -22,6 +22,13 @@ function downloadCsv(filename: string, csv: string) {
  * Shadow DOM, so the server's bare `body`/`table`/`h1` selectors would
  * cascade onto the whole dashboard. Parse it, strip <style>/<script>, and
  * keep only the body's markup so our own .htmlBody rules apply instead.
+ *
+ * This is containment for a TRUSTED-ORIGIN document only: html_body is produced by our
+ * own internal/report/render.go, which escapes every interpolated value with
+ * html.EscapeString, so the only markup that ever reaches this function is our own
+ * server template. It deliberately does NOT strip inline style= attributes, on*
+ * handlers, or <iframe>/<object> tags, so this is NOT a general-purpose sanitizer —
+ * do not reuse it against untrusted or user-supplied HTML.
  */
 function sanitizeReportBody(html: string): string {
   const parsed = new DOMParser().parseFromString(html, 'text/html');

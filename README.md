@@ -87,6 +87,10 @@ No external services required to run it.
 
 ## Quick start
 
+The dashboard's built assets are gitignored (see [Development](#development)), so
+`make build` — which runs `make web` before `go build` — must run once on a fresh clone
+before `go run .` will serve anything at `/`.
+
 ```bash
 cp config.toml.sample config.toml
 cp rules.toml.sample rules.toml
@@ -96,6 +100,7 @@ go run . --backfill --config config.toml    # first-time historical import
 go run . --tag --config config.toml         # tag everything backfilled
 go run . --analyze --config config.toml     # build metrics + detect trends
 
+make build                                  # builds the dashboard (gitignored) and the binary
 go run . --config config.toml
 # open http://127.0.0.1:9000
 ```

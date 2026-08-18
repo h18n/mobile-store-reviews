@@ -10,6 +10,7 @@ export default function Sources() {
   const sync = useSyncStatus();
 
   const synced = Boolean(sync.data?.finished_at);
+  const syncFailed = synced && sync.data!.status !== 'success';
 
   return (
     <>
@@ -60,9 +61,19 @@ export default function Sources() {
             <div className={styles.freshness}>
               <span
                 className={styles.dot}
-                style={{ background: synced ? 'var(--ok)' : 'var(--text-faint)' }}
+                style={{
+                  background: !synced
+                    ? 'var(--text-faint)'
+                    : syncFailed
+                      ? 'var(--sev-high-fg)'
+                      : 'var(--ok)',
+                }}
               />
-              {synced ? `Last synced ${relTime(sync.data!.finished_at)}` : 'Never synced'}
+              {!synced
+                ? 'Never synced'
+                : syncFailed
+                  ? `Last sync failed ${relTime(sync.data!.finished_at)}`
+                  : `Last synced ${relTime(sync.data!.finished_at)}`}
             </div>
 
             <div className={styles.note}>
