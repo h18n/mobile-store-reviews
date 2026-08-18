@@ -36,10 +36,3 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
-
-/** Fetches a raw text body, used for the rendered report HTML. */
-export async function requestText(path: string): Promise<string> {
-  const response = await fetch(path);
-  if (!response.ok) throw new ApiError(response.status, response.statusText);
-  return response.text();
-}

@@ -63,7 +63,15 @@ export function storeSplit(metrics: DailyMetric[]): StoreSplit {
   };
 }
 
-/** Derives a trend's sparkline: the last windowDays counts for its label. */
+/**
+ * Derives a trend's sparkline: the last windowDays counts for its label.
+ *
+ * Contract: `metrics` MUST already be scoped to a single dimension by the
+ * caller (e.g. via the `dimension` query param on /api/metrics/daily, as
+ * useMetrics('type') / useMetrics('theme') do). This filters by label alone,
+ * not by (dimension, label), so passing rows spanning multiple dimensions
+ * would merge same-named labels across those dimensions.
+ */
 export function trendSparkline(
   metrics: DailyMetric[],
   label: string,
