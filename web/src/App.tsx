@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import NavRail from './components/NavRail';
+import Inbox from './screens/Inbox';
 
 export default function App() {
   return (
@@ -8,7 +9,8 @@ export default function App() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Routes>
           <Route path="/" element={<Navigate to="/inbox" replace />} />
-          {/* Screens are added in Tasks 12-18. */}
+          <Route path="/inbox" element={<Inbox />} />
+          {/* Remaining screens are added in Tasks 15-18. */}
           <Route path="*" element={<Navigate to="/inbox" replace />} />
         </Routes>
       </div>
