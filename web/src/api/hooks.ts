@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -51,6 +52,7 @@ export function useReviews(q: ReviewQuery): UseQueryResult<ReviewsResponse> {
   return useQuery({
     queryKey: ['reviews', q],
     queryFn: () => request<ReviewsResponse>(`/api/reviews?${reviewSearchParams(q)}`),
+    placeholderData: keepPreviousData,
   });
 }
 
