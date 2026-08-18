@@ -4,6 +4,7 @@ import TopBar from '../components/TopBar';
 import { Chip } from '../components/Primitives';
 import { EmptyState, ErrorState, Skeleton } from '../components/StateViews';
 import { capitalize, themeLabel } from '../lib/format';
+import InboxDetail from './InboxDetail';
 import InboxList from './InboxList';
 import styles from './Inbox.module.css';
 
@@ -51,6 +52,8 @@ export default function Inbox() {
       setSelectedId(rows[0].id);
     }
   }, [rows, selectedId]);
+
+  const selected = rows.find((r) => r.id === selectedId) ?? null;
 
   const activeFilterCount = (store ? 1 : 0) + (type ? 1 : 0) + themes.length;
   const subtitle =
@@ -158,7 +161,11 @@ export default function Inbox() {
           </div>
 
           <div className={styles.detailPane}>
-            {/* Detail pane arrives in Task 13. */}
+            {selected ? (
+              <InboxDetail review={selected} />
+            ) : (
+              <div className={styles.placeholder}>Select a review from the list</div>
+            )}
           </div>
         </div>
       )}
