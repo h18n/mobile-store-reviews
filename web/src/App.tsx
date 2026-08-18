@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import NavRail from './components/NavRail';
 import Inbox from './screens/Inbox';
 import Overview from './screens/Overview';
+import Reports from './screens/Reports';
 import Trends from './screens/Trends';
 
 export default function App() {
@@ -14,7 +15,8 @@ export default function App() {
           <Route path="/inbox" element={<Inbox />} />
           <Route path="/overview" element={<Overview />} />
           <Route path="/trends" element={<Trends />} />
-          {/* Remaining screens are added in Tasks 17-18. */}
+          <Route path="/reports" element={<Reports />} />
+          {/* Remaining screens are added in Task 18. */}
           <Route path="*" element={<Navigate to="/inbox" replace />} />
         </Routes>
       </div>
